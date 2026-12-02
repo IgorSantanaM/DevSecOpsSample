@@ -85,3 +85,41 @@ resource "aws_iam_role" "external-dev" {
         })
     }
 }
+
+resource "aws_iam_role" "external-secrets-role"{
+    name: "external-secrets-role"
+    assume_role_policy = jsonencode({
+        Version = "2012-10-17"
+        Statement = [
+            {
+                Action = "sts:AssumeRoleWithWebIdentity"
+                Effect = "Allow"
+                Principal = {
+                    Federated = module.eks.oidc_provider_arn
+                }
+            },
+        ]
+    })  
+
+    inline_policy {
+        name = "external-secrets-policy"
+        policy = jsonencode({
+            Version = "2012-10-17"
+            Statement = [
+                {
+                    Action = [
+                        "secretsmanager:GetSecretValue",
+                        "secretsmanager:DescribeSecret",
+                        "secretsmanager:ListSecrets",
+                        "secretsmanager:ListSecretVersionIds",
+                        "secretsmanager:GetResourcePolicy",
+                        "secretsmanager:ListSecretVersionIds",
+                        "secretsmanager:GetRandomPassword"
+                    ]
+                    Effect   = "Allow"
+                    Resource = "*"
+                },
+            ]
+        })
+    }
+}

@@ -1,0 +1,18 @@
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: frontend-authorization-policy
+  namespace: online-boutique
+spec:
+  selector:
+    matchLabels:
+      app: frontend
+  action: DENY
+  rules:
+  - from:
+    - source:
+        namespaces: ["online-boutique"]
+    to:
+    - operation:
+        ports: ["8080", "80"]
+        methods: ["GET", "POST"]

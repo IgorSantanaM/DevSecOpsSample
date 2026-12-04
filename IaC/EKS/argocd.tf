@@ -24,6 +24,10 @@ resource "helm_release" "argocd" {
    version          = "6.4.0"
    namespace        = "argocd"
    create_namespace = true
+
+   values = [
+        "${file("argocd-values.yaml")}"
+    ]
 }
 
 resource "kubernetes_secret" "argocd_gitops_repo"{
